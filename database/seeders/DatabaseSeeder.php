@@ -3097,6 +3097,10 @@ LOOMFLOW_TRADITIONAL_FIXTURE_JSON;
             ]
         );
 
+        if ($user->wasRecentlyCreated) {
+            $user->forceFill(['role' => 'admin'])->save();
+        }
+
         if ($user->role !== 'admin') {
             throw new RuntimeException("The email {$initialAdmin['email']} already belongs to a non-admin account.");
         }
