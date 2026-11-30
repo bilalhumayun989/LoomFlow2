@@ -1783,29 +1783,23 @@
                         @if($hasOperatorCtrlOneShortcut)
                         <tr><td><kbd>Ctrl</kbd> + <kbd>1</kbd></td><td>{{ $operatorCtrlOneAction }}</td></tr>
                         @endif
-                        <tr><td><kbd>Alt</kbd> + <kbd>1</kbd></td><td>Open Checking / Thaan Entry</td></tr>
-                        <tr><td><kbd>Alt</kbd> + <kbd>2</kbd></td><td>Open Production</td></tr>
-                        <tr><td><kbd>Alt</kbd> + <kbd>3</kbd></td><td>Open Kachi / Pakki Parchis</td></tr>
-                        <tr><td><kbd>Alt</kbd> + <kbd>4</kbd></td><td>Open Pakki acceptance in Kachi / Pakki Parchis</td></tr>
-                        <tr><td><kbd>Alt</kbd> + <kbd>5</kbd></td><td>Open Bags and Yarn</td></tr>
-                        <tr><td><kbd>Alt</kbd> + <kbd>6</kbd></td><td>Open Receipts and Payments</td></tr>
                         <tr><th colspan="2">Sidebar destinations — in sidebar order</th></tr>
-                        <tr><td><kbd>Shift</kbd> + <kbd>1</kbd></td><td>Main Hub / Boxes</td></tr>
-                        <tr><td><kbd>Shift</kbd> + <kbd>2</kbd></td><td>Factory Orders &amp; Parta</td></tr>
-                        <tr><td><kbd>Shift</kbd> + <kbd>3</kbd></td><td>Checking / Thaan Stock</td></tr>
-                        <tr><td><kbd>Shift</kbd> + <kbd>4</kbd></td><td>Sales Contracts</td></tr>
-                        <tr><td><kbd>Shift</kbd> + <kbd>5</kbd></td><td>Production</td></tr>
-                        <tr><td><kbd>Shift</kbd> + <kbd>6</kbd></td><td>Factory Reports</td></tr>
-                        <tr><td><kbd>Shift</kbd> + <kbd>7</kbd></td><td>Bags (Yarn)</td></tr>
-                        <tr><td><kbd>Shift</kbd> + <kbd>8</kbd></td><td>Sizing &amp; Beams</td></tr>
-                        <tr><td><kbd>Shift</kbd> + <kbd>9</kbd></td><td>Parts Store</td></tr>
-                        <tr><td><kbd>Shift</kbd> + <kbd>0</kbd></td><td>Fabric Stock</td></tr>
-                        <tr><td><kbd>Shift</kbd> + <kbd>Q</kbd></td><td>Sales &amp; Slips</td></tr>
-                        <tr><td><kbd>Shift</kbd> + <kbd>W</kbd></td><td>Invoices &amp; Accounts</td></tr>
-                        <tr><td><kbd>Shift</kbd> + <kbd>E</kbd></td><td>Accounts Overview</td></tr>
-                        <tr><td><kbd>Shift</kbd> + <kbd>R</kbd></td><td>Expenses</td></tr>
-                        <tr><td><kbd>Shift</kbd> + <kbd>T</kbd></td><td>Party Ledgers</td></tr>
-                        <tr><td><kbd>Shift</kbd> + <kbd>Y</kbd></td><td>Collapse or expand the sidebar</td></tr>
+                        <tr><td><kbd>Alt</kbd> + <kbd>1</kbd></td><td>Main Hub / Boxes</td></tr>
+                        <tr><td><kbd>Alt</kbd> + <kbd>2</kbd></td><td>Factory Orders &amp; Parta</td></tr>
+                        <tr><td><kbd>Alt</kbd> + <kbd>3</kbd></td><td>Checking / Thaan Stock</td></tr>
+                        <tr><td><kbd>Alt</kbd> + <kbd>4</kbd></td><td>Sales Contracts</td></tr>
+                        <tr><td><kbd>Alt</kbd> + <kbd>5</kbd></td><td>Production</td></tr>
+                        <tr><td><kbd>Alt</kbd> + <kbd>6</kbd></td><td>Factory Reports</td></tr>
+                        <tr><td><kbd>Alt</kbd> + <kbd>7</kbd></td><td>Bags (Yarn)</td></tr>
+                        <tr><td><kbd>Alt</kbd> + <kbd>8</kbd></td><td>Sizing &amp; Beams</td></tr>
+                        <tr><td><kbd>Alt</kbd> + <kbd>9</kbd></td><td>Parts Store</td></tr>
+                        <tr><td><kbd>Alt</kbd> + <kbd>0</kbd></td><td>Fabric Stock</td></tr>
+                        <tr><td><kbd>Alt</kbd> + <kbd>Q</kbd></td><td>Sales &amp; Slips</td></tr>
+                        <tr><td><kbd>Alt</kbd> + <kbd>W</kbd></td><td>Invoices &amp; Accounts</td></tr>
+                        <tr><td><kbd>Alt</kbd> + <kbd>E</kbd></td><td>Accounts Overview</td></tr>
+                        <tr><td><kbd>Alt</kbd> + <kbd>R</kbd></td><td>Expenses</td></tr>
+                        <tr><td><kbd>Alt</kbd> + <kbd>T</kbd></td><td>Party Ledgers</td></tr>
+                        <tr><td><kbd>Alt</kbd> + <kbd>Y</kbd></td><td>Collapse or expand the sidebar</td></tr>
                         <tr><td><kbd>F2</kbd></td><td>Focus the first editable field; opens Checking if the page has no entry fields</td></tr>
                         <tr><td><kbd>F8</kbd></td><td>Submit the current form when focus is in one of its fields</td></tr>
                         <tr><td><kbd>Enter</kbd></td><td>Move to the next editable cell in a table</td></tr>
@@ -1813,7 +1807,7 @@
                         <tr><td><kbd>Esc</kbd></td><td>Close this guide, or return to the dashboard when not editing a field</td></tr>
                     </tbody>
                 </table>
-                <p class="operator-guide-note">Open this guide by pressing <kbd>Shift</kbd> three times quickly, or use the Keyboard Guide button below the notices. Navigation shortcuts are paused while typing in a field.</p>
+                <p class="operator-guide-note">Open this guide by pressing <kbd>Shift</kbd> three times quickly, or use the Keyboard Guide button below the notices. Alt sidebar shortcuts work while a field is focused.</p>
             </div>
         </section>
     </div>
@@ -1846,7 +1840,7 @@
             }
 
             const shortcut = link.getAttribute('data-sidebar-shortcut');
-            const shortcutHint = `Shift+${shortcut?.toUpperCase()}`;
+            const shortcutHint = `Alt+${shortcut?.toUpperCase()}`;
             sidebarTooltip.textContent = shortcut
                 ? `${label} · ${shortcutHint}`
                 : label;
@@ -1861,8 +1855,8 @@
             sidebarTooltip.style.top = `${top}px`;
         }
 
+        const sidebarShortcutCodes = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'q', 'w', 'e', 'r', 't'];
         if (sidebarNav) {
-            const sidebarShortcutCodes = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'q', 'w', 'e', 'r', 't'];
             const sidebarLinks = Array.from(sidebarNav.querySelectorAll('a[data-sidebar-label]'));
 
             sidebarLinks.forEach((link, index) => {
@@ -1871,7 +1865,7 @@
                     link.setAttribute('data-sidebar-shortcut', shortcut);
                     const badge = document.createElement('span');
                     badge.className = 'sidebar-shortcut-badge';
-                    badge.textContent = `Shift+${shortcut.toUpperCase()}`;
+                    badge.textContent = `Alt+${shortcut.toUpperCase()}`;
                     badge.setAttribute('aria-hidden', 'true');
                     link.appendChild(badge);
                 }
@@ -1905,7 +1899,7 @@
             if (toggle) {
                 toggle.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
                 toggle.setAttribute('aria-label', isCollapsed ? 'Expand sidebar' : 'Collapse sidebar');
-                toggle.setAttribute('title', isCollapsed ? 'Expand sidebar · Shift+Y' : 'Collapse sidebar · Shift+Y');
+                toggle.setAttribute('title', isCollapsed ? 'Expand sidebar · Alt+Y' : 'Collapse sidebar · Alt+Y');
                 toggle.setAttribute('data-sidebar-label', isCollapsed ? 'Expand sidebar' : 'Collapse sidebar');
             }
 
@@ -1932,7 +1926,7 @@
             if (toggle) {
                 toggle.setAttribute('aria-expanded', 'false');
                 toggle.setAttribute('aria-label', 'Expand sidebar');
-                toggle.setAttribute('title', 'Expand sidebar · Shift+Y');
+                toggle.setAttribute('title', 'Expand sidebar · Alt+Y');
                 toggle.setAttribute('data-sidebar-label', 'Expand sidebar');
             }
             if (icon) {
@@ -1943,7 +1937,7 @@
             if (toggle) {
                 toggle.setAttribute('aria-expanded', 'true');
                 toggle.setAttribute('aria-label', 'Collapse sidebar');
-                toggle.setAttribute('title', 'Collapse sidebar · Shift+Y');
+                toggle.setAttribute('title', 'Collapse sidebar · Alt+Y');
                 toggle.setAttribute('data-sidebar-label', 'Collapse sidebar');
             }
         }
@@ -2050,25 +2044,6 @@
             anchor.href = destination.href;
         }, true);
 
-        const operatorShortcutDestinations = {
-            @if(in_array($currentRoute, ['dashboard', 'home']) && request()->query('mode', 'operator') === 'operator')
-                '1': @json(route('factory.checking')),
-                '2': @json(route('factory.parchis')),
-                '3': @json(route('factory.parchis')),
-                '4': @json(route('bags.index')),
-                '5': @json(route('sizing.index')),
-                '6': @json(route('invoices.payments')),
-                '7': @json(route('invoices.index')),
-            @else
-                '1': @json(route('factory.checking')),
-                '2': @json(route('production.index')),
-                '3': @json(route('factory.parchis')),
-                '4': @json(route('factory.parchis')),
-                '5': @json(route('bags.index')),
-                '6': @json(route('invoices.payments')),
-            @endif
-        };
-
         const moduleSectionNavigation = document.querySelector('.module-display-sidebar nav[aria-label$="sections"]');
         const moduleSectionLinks = moduleSectionNavigation
             ? Array.from(moduleSectionNavigation.querySelectorAll('a[href]'))
@@ -2109,7 +2084,7 @@
             const guide = document.getElementById('operatorKeyboardGuide');
             const guideIsOpen = guide?.classList.contains('is-open');
             const target = event.target instanceof HTMLElement ? event.target : null;
-            const isEditingField = target?.matches('input, textarea, select, [contenteditable="true"]') ?? false;
+            const isEditingField = target?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]') instanceof HTMLElement;
 
             if (guideIsOpen && event.key === 'Escape') {
                 event.preventDefault();
@@ -2127,11 +2102,11 @@
 
             if (
                 document.body.classList.contains('module-display-mode')
+                && !event.defaultPrevented
                 && event.ctrlKey
                 && !event.shiftKey
                 && !event.altKey
                 && !event.metaKey
-                && !isEditingField
                 && /^[1-9]$/.test(event.key)
             ) {
                 const sectionLink = moduleSectionLinks[Number(event.key) - 1];
@@ -2279,8 +2254,8 @@
 
             const pressedSidebarShortcut = event.code.replace(/^(Digit|Numpad|Key)/, '').toLowerCase()
                 || (event.key === ')' ? '0' : event.key.toLowerCase());
-            const isSidebarShortcut = event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey;
-            if (isSidebarShortcut && pressedSidebarShortcut === 'y' && !isEditingField) {
+            const isSidebarShortcut = event.altKey && !event.ctrlKey && !event.shiftKey && !event.metaKey;
+            if (isSidebarShortcut && pressedSidebarShortcut === 'y') {
                 event.preventDefault();
                 if (window.matchMedia('(min-width: 1024px)').matches) {
                     toggleDesktopSidebar();
@@ -2290,9 +2265,8 @@
                 return;
             }
 
-            if (isSidebarShortcut && !isEditingField) {
-                const sidebarShortcutOrder = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'q', 'w', 'e', 'r', 't'];
-                const shortcutIndex = sidebarShortcutOrder.indexOf(pressedSidebarShortcut);
+            if (isSidebarShortcut) {
+                const shortcutIndex = sidebarShortcutCodes.indexOf(pressedSidebarShortcut);
                 const sidebarLink = sidebarNav?.querySelectorAll('a[data-sidebar-label]')[shortcutIndex];
 
                 if (shortcutIndex >= 0 && sidebarLink instanceof HTMLAnchorElement) {
@@ -2302,7 +2276,7 @@
                 }
             }
 
-            if (event.key === 'Shift' && !event.repeat && !isEditingField && !guideIsOpen) {
+            if (event.key === 'Shift' && !event.repeat && !guideIsOpen) {
                 const now = Date.now();
                 operatorShiftPresses = operatorShiftPresses.filter((pressedAt) => now - pressedAt < 1200);
                 operatorShiftPresses.push(now);
@@ -2310,12 +2284,6 @@
                     operatorShiftPresses = [];
                     openOperatorKeyboardGuide();
                 }
-                return;
-            }
-
-            if (event.altKey && !event.ctrlKey && !event.metaKey && !isEditingField && operatorShortcutDestinations[event.key]) {
-                event.preventDefault();
-                window.location.assign(operatorShortcutDestinations[event.key]);
                 return;
             }
 
