@@ -2051,6 +2051,7 @@
 
         @if(!request()->routeIs('production.*'))
         if (document.body.classList.contains('module-display-mode') && moduleSectionLinks.length > 0) {
+            const currentUrl = new URL(window.location.href);
             const sectionToolbar = document.createElement('nav');
             sectionToolbar.setAttribute('aria-label', 'Module section navigation');
             sectionToolbar.dataset.moduleSectionShortcuts = 'true';
@@ -2062,12 +2063,26 @@
             sectionToolbar.append(sectionLabel);
 
             moduleSectionLinks.forEach((link, index) => {
+                const sectionUrl = new URL(link.href, currentUrl);
+                const sectionQueryMatches = Array.from(sectionUrl.searchParams.entries())
+                    .filter(([key]) => key !== 'mode')
+                    .every(([key, value]) => currentUrl.searchParams.get(key) === value);
+                const isCurrentSection = sectionUrl.pathname === currentUrl.pathname
+                    && sectionQueryMatches
+                    && (!sectionUrl.hash || sectionUrl.hash === currentUrl.hash);
                 const shortcutLink = document.createElement('a');
                 shortcutLink.href = link.href;
-                shortcutLink.className = 'inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100';
+                shortcutLink.className = isCurrentSection
+                    ? 'inline-flex items-center gap-2 rounded-xl border border-zinc-900 bg-zinc-900 px-3 py-2 text-xs font-semibold text-zinc-50 shadow-sm'
+                    : 'inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100';
+                if (isCurrentSection) {
+                    shortcutLink.setAttribute('aria-current', 'page');
+                }
 
                 const shortcutKey = document.createElement('kbd');
-                shortcutKey.className = 'rounded-md bg-white px-1.5 py-0.5 text-[10px] font-bold text-zinc-500';
+                shortcutKey.className = isCurrentSection
+                    ? 'rounded-md bg-zinc-700 px-1.5 py-0.5 text-[10px] font-bold text-zinc-100'
+                    : 'rounded-md bg-white px-1.5 py-0.5 text-[10px] font-bold text-zinc-500';
                 shortcutKey.textContent = `Ctrl+${index + 1}`;
 
                 const shortcutName = document.createElement('span');

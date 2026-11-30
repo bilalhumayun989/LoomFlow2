@@ -21,4 +21,13 @@ class ProductionDisplaySectionToolbarTest extends TestCase
             ->assertOk()
             ->assertSee("sectionToolbar.setAttribute('aria-label', 'Module section navigation');", false);
     }
+
+    public function test_generated_display_sections_highlight_the_current_route(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get(route('invoices.payments', ['mode' => 'display']))
+            ->assertOk()
+            ->assertSee('const isCurrentSection = sectionUrl.pathname === currentUrl.pathname', false)
+            ->assertSee("shortcutLink.setAttribute('aria-current', 'page')", false);
+    }
 }
