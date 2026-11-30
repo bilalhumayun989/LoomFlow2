@@ -12,7 +12,7 @@ class OperatorTaskSearchTest extends TestCase
 
     public function test_search_is_available_for_any_account_in_operator_mode(): void
     {
-        $admin = User::factory()->create();
+        $admin = User::factory()->create(['role' => 'operator']);
 
         $this->actingAs($admin)
             ->get(route('dashboard', ['mode' => 'operator']))
@@ -24,7 +24,7 @@ class OperatorTaskSearchTest extends TestCase
 
     public function test_task_search_is_hidden_in_display_mode(): void
     {
-        $admin = User::factory()->create();
+        $admin = User::factory()->create(['role' => 'owner']);
 
         $this->actingAs($admin)
             ->get(route('dashboard', ['mode' => 'display']))

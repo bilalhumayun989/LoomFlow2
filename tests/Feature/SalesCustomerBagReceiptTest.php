@@ -16,7 +16,7 @@ class SalesCustomerBagReceiptTest extends TestCase
 
     public function test_sales_contract_navigation_opens_the_buyer_contract_form(): void
     {
-        $user = User::factory()->create(['role' => 'admin']);
+        $user = User::factory()->create(['role' => 'operator']);
 
         $response = $this->actingAs($user)->get(route('sales.contracts', [
             'mode' => 'operator',
@@ -32,7 +32,7 @@ class SalesCustomerBagReceiptTest extends TestCase
 
     public function test_customer_bag_form_lists_only_eligible_contracts_and_their_customer(): void
     {
-        $user = User::factory()->create(['role' => 'admin']);
+        $user = User::factory()->create(['role' => 'operator']);
         YarnQuality::create(['name' => '40/1 Cotton']);
 
         $eligibleContract = $this->createCustomerContract(
@@ -76,7 +76,7 @@ class SalesCustomerBagReceiptTest extends TestCase
 
     public function test_sales_operator_dashboard_shows_customer_bags_with_ctrl_8(): void
     {
-        $user = User::factory()->create(['role' => 'admin']);
+        $user = User::factory()->create(['role' => 'operator']);
 
         $response = $this->actingAs($user)->get(route('sales.index', ['mode' => 'operator']));
 
@@ -88,7 +88,7 @@ class SalesCustomerBagReceiptTest extends TestCase
 
     public function test_customer_bag_receipt_is_recorded_for_the_selected_contract(): void
     {
-        $user = User::factory()->create(['role' => 'admin']);
+        $user = User::factory()->create(['role' => 'operator']);
         YarnQuality::create(['name' => '40/1 Cotton']);
         $contract = $this->createCustomerContract('CONV-RECEIPT-1', 'Receipt Customer', 'customer', 2, 3);
 
@@ -123,7 +123,7 @@ class SalesCustomerBagReceiptTest extends TestCase
 
     public function test_customer_bag_receipt_cannot_exceed_the_contract_requirement(): void
     {
-        $user = User::factory()->create(['role' => 'admin']);
+        $user = User::factory()->create(['role' => 'operator']);
         YarnQuality::create(['name' => '40/1 Cotton']);
         $contract = $this->createCustomerContract('CONV-RECEIPT-2', 'Receipt Customer', 'customer', 2, 3);
         $receiptForm = route('sales.contracts', [

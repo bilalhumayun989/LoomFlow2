@@ -17,6 +17,7 @@ use App\Http\Controllers\ProductionController;
 use App\Http\Controllers\SalesController;
 use App\Http\Controllers\SizingController;
 use App\Http\Controllers\YarnQualityController;
+use App\Http\Middleware\ResolveInterfaceMode;
 use Illuminate\Support\Facades\Route;
 
 // Guest Authentication Routes
@@ -29,7 +30,7 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Authenticated Application Routes
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', ResolveInterfaceMode::class])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('home');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     // Integrated grey-fabric factory operations: Parta, orders, looms, checking and parchi.

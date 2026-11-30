@@ -12,7 +12,7 @@ class ProductionDisplaySectionToolbarTest extends TestCase
 
     public function test_generated_section_toolbar_is_omitted_only_from_production_pages(): void
     {
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->create(['role' => 'owner']))
             ->get(route('production.leakage', ['mode' => 'display']))
             ->assertOk()
             ->assertDontSee("sectionToolbar.setAttribute('aria-label', 'Module section navigation');", false);
@@ -24,7 +24,7 @@ class ProductionDisplaySectionToolbarTest extends TestCase
 
     public function test_generated_display_sections_highlight_the_current_route(): void
     {
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->create(['role' => 'owner']))
             ->get(route('invoices.payments', ['mode' => 'display']))
             ->assertOk()
             ->assertSee('const isCurrentSection = sectionUrl.pathname === currentUrl.pathname', false)

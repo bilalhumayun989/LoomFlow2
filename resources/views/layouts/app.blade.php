@@ -771,30 +771,6 @@
             color: #153e43;
         }
 
-        .operator-mode-switch {
-            display: inline-flex;
-            flex: 0 0 auto;
-            align-items: center;
-            gap: 7px;
-            margin-left: auto;
-            padding-left: 10px;
-            color: #526168;
-            font-size: 11px;
-            font-weight: 700;
-        }
-
-        .operator-mode-switch select {
-            min-height: 28px;
-            max-width: 180px;
-            border: 1px solid #9daaaf;
-            border-radius: 3px;
-            background: #fff;
-            padding: 3px 8px;
-            color: #153e43;
-            font-size: 11px;
-            font-weight: 700;
-        }
-
         .operator-toolbar-menu {
             display: none;
             min-width: 32px;
@@ -1400,95 +1376,7 @@
             <a href="{{ route('sales.index') }}" @if(str_starts_with($currentRoute, 'sales')) aria-current="page" @endif>Sales</a>
             <a href="{{ route('invoices.index') }}" @if(str_starts_with($currentRoute, 'invoices') || str_starts_with($currentRoute, 'accounts') || str_starts_with($currentRoute, 'ledgers') || str_starts_with($currentRoute, 'expenses')) aria-current="page" @endif>Accounts</a>
             <a href="{{ route('factory.reports') }}" @if(str_starts_with($currentRoute, 'factory.reports')) aria-current="page" @endif>Reports</a>
-            @if(in_array($currentRoute, ['dashboard', 'home']))
-                <form method="GET" action="{{ route('dashboard') }}" class="operator-mode-switch">
-                    <label for="dashboard-mode-switch">Dashboard view</label>
-                    <select id="dashboard-mode-switch" name="mode" onchange="this.form.submit()">
-                        <option value="operator" @selected(request()->query('mode', 'operator') === 'operator')>Operator</option>
-                        <option value="display" @selected(request()->query('mode', 'operator') === 'display')>LoomFlow Display</option>
-                    </select>
-                </form>
-            @elseif(str_starts_with($currentRoute, 'production'))
-                <form method="GET" action="{{ request()->url() }}" class="operator-mode-switch">
-                    <label for="production-mode-switch">Production view</label>
-                    <select id="production-mode-switch" name="mode" onchange="this.form.submit()">
-                        <option value="operator" @selected(request()->query('mode', 'operator') === 'operator')>Operator</option>
-                        <option value="display" @selected(request()->query('mode', 'operator') === 'display')>LoomFlow Display</option>
-                    </select>
-                </form>
-            @elseif($currentRoute === 'factory.orders')
-                <form method="GET" action="{{ route('factory.orders') }}" class="operator-mode-switch">
-                    <label for="factory-orders-mode-switch">Factory Orders view</label>
-                    <select id="factory-orders-mode-switch" name="mode" onchange="this.form.submit()">
-                        <option value="operator" @selected(request()->query('mode', 'operator') === 'operator')>Operator</option>
-                        <option value="display" @selected(request()->query('mode', 'operator') === 'display')>LoomFlow Display</option>
-                    </select>
-                </form>
-            @elseif($currentRoute === 'factory.checking')
-                <form method="GET" action="{{ route('factory.checking') }}" class="operator-mode-switch">
-                    <label for="factory-checking-mode-switch">Factory Checking view</label>
-                    <select id="factory-checking-mode-switch" name="mode" onchange="this.form.submit()">
-                        <option value="operator" @selected(request()->query('mode', 'operator') === 'operator')>Operator</option>
-                        <option value="display" @selected(request()->query('mode', 'operator') === 'display')>LoomFlow Display</option>
-                    </select>
-                </form>
-            @elseif($currentRoute === 'factory.reports')
-                <form method="GET" action="{{ route('factory.reports') }}" class="operator-mode-switch">
-                    <label for="factory-reports-mode-switch">Factory Reports view</label>
-                    <select id="factory-reports-mode-switch" name="mode" onchange="this.form.submit()">
-                        <option value="operator" @selected(request()->query('mode', 'operator') === 'operator')>Operator</option>
-                        <option value="display" @selected(request()->query('mode', 'operator') === 'display')>LoomFlow Display</option>
-                    </select>
-                </form>
-            @elseif(str_starts_with($currentRoute, 'bags.'))
-                <form method="GET" action="{{ request()->url() }}" class="operator-mode-switch">
-                    <label for="bags-mode-switch">Bags view</label>
-                    <select id="bags-mode-switch" name="mode" onchange="this.form.submit()">
-                        <option value="operator" @selected(($mode ?? 'operator') === 'operator')>Operator</option>
-                        <option value="display" @selected(($mode ?? 'operator') === 'display')>LoomFlow Display</option>
-                    </select>
-                </form>
-            @elseif(str_starts_with($currentRoute, 'sizing'))
-                <form method="GET" action="{{ request()->url() }}" class="operator-mode-switch">
-                    <label for="sizing-mode-switch">Sizing view</label>
-                    <select id="sizing-mode-switch" name="mode" onchange="this.form.submit()">
-                        <option value="operator" @selected(request()->query('mode', 'operator') === 'operator')>Operator</option>
-                        <option value="display" @selected(request()->query('mode', 'operator') === 'display')>LoomFlow Display</option>
-                    </select>
-                </form>
-            @elseif(str_starts_with($currentRoute, 'parts'))
-                <form method="GET" action="{{ request()->url() }}" class="operator-mode-switch">
-                    <label for="parts-mode-switch">Parts view</label>
-                    <select id="parts-mode-switch" name="mode" onchange="this.form.submit()">
-                        <option value="operator" @selected(request()->query('mode', 'operator') === 'operator')>Operator</option>
-                        <option value="display" @selected(request()->query('mode', 'operator') === 'display')>LoomFlow Display</option>
-                    </select>
-                </form>
-            @elseif(str_starts_with($currentRoute, 'fabric'))
-                <form method="GET" action="{{ request()->url() }}" class="operator-mode-switch">
-                    <label for="fabric-mode-switch">Fabric view</label>
-                    <select id="fabric-mode-switch" name="mode" onchange="this.form.submit()">
-                        <option value="operator" @selected(request()->query('mode', 'operator') === 'operator')>Operator</option>
-                        <option value="display" @selected(request()->query('mode', 'operator') === 'display')>LoomFlow Display</option>
-                    </select>
-                </form>
-            @elseif(str_starts_with($currentRoute, 'sales'))
-                <form method="GET" action="{{ request()->url() }}" class="operator-mode-switch">
-                    <label for="sales-mode-switch">Sales view</label>
-                    <select id="sales-mode-switch" name="mode" onchange="this.form.submit()">
-                        <option value="operator" @selected(request()->query('mode', 'operator') === 'operator')>Operator</option>
-                        <option value="display" @selected(request()->query('mode', 'operator') === 'display')>LoomFlow Display</option>
-                    </select>
-                </form>
-            @elseif(str_starts_with($currentRoute, 'invoices') || str_starts_with($currentRoute, 'accounts') || str_starts_with($currentRoute, 'expenses'))
-                <form method="GET" action="{{ request()->url() }}" class="operator-mode-switch">
-                    <label for="finance-mode-switch">Finance view</label>
-                    <select id="finance-mode-switch" name="mode" onchange="this.form.submit()">
-                        <option value="operator" @selected(request()->query('mode', 'operator') === 'operator')>Operator</option>
-                        <option value="display" @selected(request()->query('mode', 'operator') === 'display')>LoomFlow Display</option>
-                    </select>
-                </form>
-            @endif
+
         </nav>
 
         @if($showOperatorTaskSearch)
@@ -1971,56 +1859,18 @@
             }
         }
 
-        document.addEventListener('change', (event) => {
-            const modeSelect = event.target instanceof HTMLSelectElement ? event.target : null;
-            const modeForm = modeSelect?.form;
-            if (!modeSelect?.matches('.operator-mode-switch select[name="mode"]') || !modeForm) {
-                return;
-            }
-
-            try {
-                sessionStorage.setItem('loomflow-module-mode', modeSelect.value);
-            } catch (error) {
-                // Keep the current mode switch usable when browser storage is unavailable.
-            }
-
-            modeForm.querySelectorAll('[data-mode-preserved-query]').forEach((field) => field.remove());
-            new URLSearchParams(window.location.search).forEach((value, key) => {
-                if (key === 'mode') {
-                    return;
-                }
-
-                const field = document.createElement('input');
-                field.type = 'hidden';
-                field.name = key;
-                field.value = value;
-                field.dataset.modePreservedQuery = 'true';
-                modeForm.appendChild(field);
-            });
-        }, true);
-
         const moduleModePathPatterns = [
             /^\/(?:dashboard)?\/?$/,
             /^\/factory\/(?:orders|checking|reports|parchis)\/?$/,
             /^\/(?:bags|sizing|parts|fabric-stock|sales|invoices|accounts|expenses|production)(?:\/.*)?$/,
         ];
         const supportsModuleMode = (pathname) => moduleModePathPatterns.some((pattern) => pattern.test(pathname));
+        const canonicalModuleMode = @json(auth()->user()?->interfaceMode() ?? 'operator');
         const currentPageUrl = new URL(window.location.href);
-        const currentPageSupportsMode = supportsModuleMode(currentPageUrl.pathname);
-        const requestedMode = currentPageUrl.searchParams.get('mode');
-        let savedModuleMode = 'operator';
 
-        try {
-            savedModuleMode = sessionStorage.getItem('loomflow-module-mode') === 'display' ? 'display' : 'operator';
-            if (currentPageSupportsMode && (requestedMode === 'operator' || requestedMode === 'display')) {
-                savedModuleMode = requestedMode;
-                sessionStorage.setItem('loomflow-module-mode', savedModuleMode);
-            } else if (currentPageSupportsMode && requestedMode === null) {
-                currentPageUrl.searchParams.set('mode', savedModuleMode);
-                window.location.replace(currentPageUrl.href);
-            }
-        } catch (error) {
-            savedModuleMode = requestedMode === 'display' ? 'display' : 'operator';
+        if (supportsModuleMode(currentPageUrl.pathname) && currentPageUrl.searchParams.get('mode') !== canonicalModuleMode) {
+            currentPageUrl.searchParams.set('mode', canonicalModuleMode);
+            window.history.replaceState({}, '', currentPageUrl.href);
         }
 
         document.addEventListener('click', (event) => {
@@ -2034,16 +1884,9 @@
                 return;
             }
 
-            try {
-                savedModuleMode = sessionStorage.getItem('loomflow-module-mode') === 'display' ? 'display' : 'operator';
-            } catch (error) {
-                // The page's current mode remains the fallback when browser storage is unavailable.
-            }
-
-            destination.searchParams.set('mode', savedModuleMode);
+            destination.searchParams.set('mode', canonicalModuleMode);
             anchor.href = destination.href;
         }, true);
-
         const moduleSectionNavigation = document.querySelector('.module-display-sidebar nav[aria-label$="sections"]');
         const moduleSectionLinks = moduleSectionNavigation
             ? Array.from(moduleSectionNavigation.querySelectorAll('a[href]'))
@@ -2136,138 +1979,6 @@
                     return;
                 }
             }
-
-            @if(in_array($currentRoute, ['dashboard', 'home']))
-            if (event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && event.key.toLowerCase() === 'q') {
-                const dashboardModeSwitch = document.getElementById('dashboard-mode-switch');
-                if (dashboardModeSwitch instanceof HTMLSelectElement) {
-                    event.preventDefault();
-                    dashboardModeSwitch.value = dashboardModeSwitch.value === 'display' ? 'operator' : 'display';
-                    dashboardModeSwitch.form?.requestSubmit();
-                }
-                return;
-            }
-            @endif
-
-            @if(request()->routeIs('sizing.*'))
-            if (event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && event.key.toLowerCase() === 'q') {
-                const sizingModeSwitch = document.getElementById('sizing-mode-switch');
-                if (sizingModeSwitch instanceof HTMLSelectElement) {
-                    event.preventDefault();
-                    sizingModeSwitch.value = sizingModeSwitch.value === 'display' ? 'operator' : 'display';
-                    sizingModeSwitch.form?.requestSubmit();
-                }
-                return;
-            }
-            @endif
-
-            @if(request()->routeIs('parts.*'))
-            if (event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && event.key.toLowerCase() === 'q') {
-                const partsModeSwitch = document.getElementById('parts-mode-switch');
-                if (partsModeSwitch instanceof HTMLSelectElement) {
-                    event.preventDefault();
-                    partsModeSwitch.value = partsModeSwitch.value === 'display' ? 'operator' : 'display';
-                    partsModeSwitch.form?.requestSubmit();
-                }
-                return;
-            }
-            @endif
-
-            @if(request()->routeIs('fabric.*'))
-            if (event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && event.key.toLowerCase() === 'q') {
-                const fabricModeSwitch = document.getElementById('fabric-mode-switch');
-                if (fabricModeSwitch instanceof HTMLSelectElement) {
-                    event.preventDefault();
-                    fabricModeSwitch.value = fabricModeSwitch.value === 'display' ? 'operator' : 'display';
-                    fabricModeSwitch.form?.requestSubmit();
-                }
-                return;
-            }
-            @endif
-
-            @if(request()->routeIs('sales.*'))
-            if (event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && event.key.toLowerCase() === 'q') {
-                const salesModeSwitch = document.getElementById('sales-mode-switch');
-                if (salesModeSwitch instanceof HTMLSelectElement) {
-                    event.preventDefault();
-                    salesModeSwitch.value = salesModeSwitch.value === 'display' ? 'operator' : 'display';
-                    salesModeSwitch.form?.requestSubmit();
-                }
-                return;
-            }
-            @endif
-
-            @if(request()->routeIs('invoices.*', 'accounts.*', 'expenses.*'))
-            if (event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && event.key.toLowerCase() === 'q') {
-                const financeModeSwitch = document.getElementById('finance-mode-switch');
-                if (financeModeSwitch instanceof HTMLSelectElement) {
-                    event.preventDefault();
-                    financeModeSwitch.value = financeModeSwitch.value === 'display' ? 'operator' : 'display';
-                    financeModeSwitch.form?.requestSubmit();
-                }
-                return;
-            }
-            @endif
-
-            @if(request()->routeIs('factory.orders'))
-            if (event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && event.key.toLowerCase() === 'q') {
-                const factoryOrdersModeSwitch = document.getElementById('factory-orders-mode-switch');
-                if (factoryOrdersModeSwitch instanceof HTMLSelectElement) {
-                    event.preventDefault();
-                    factoryOrdersModeSwitch.value = factoryOrdersModeSwitch.value === 'display' ? 'operator' : 'display';
-                    factoryOrdersModeSwitch.form?.requestSubmit();
-                }
-                return;
-            }
-            @endif
-
-            @if(request()->routeIs('production.*'))
-            if (event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && event.key.toLowerCase() === 'q') {
-                const productionModeSwitch = document.getElementById('production-mode-switch');
-                if (productionModeSwitch instanceof HTMLSelectElement) {
-                    event.preventDefault();
-                    productionModeSwitch.value = productionModeSwitch.value === 'display' ? 'operator' : 'display';
-                    productionModeSwitch.form?.requestSubmit();
-                }
-                return;
-            }
-            @endif
-
-            @if(request()->routeIs('factory.checking'))
-            if (event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && event.key.toLowerCase() === 'q') {
-                const factoryCheckingModeSwitch = document.getElementById('factory-checking-mode-switch');
-                if (factoryCheckingModeSwitch instanceof HTMLSelectElement) {
-                    event.preventDefault();
-                    factoryCheckingModeSwitch.value = factoryCheckingModeSwitch.value === 'display' ? 'operator' : 'display';
-                    factoryCheckingModeSwitch.form?.requestSubmit();
-                }
-                return;
-            }
-            @endif
-
-            @if(request()->routeIs('factory.reports'))
-            if (event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && event.key.toLowerCase() === 'q') {
-                const factoryReportsModeSwitch = document.getElementById('factory-reports-mode-switch');
-                if (factoryReportsModeSwitch instanceof HTMLSelectElement) {
-                    event.preventDefault();
-                    factoryReportsModeSwitch.value = factoryReportsModeSwitch.value === 'display' ? 'operator' : 'display';
-                    factoryReportsModeSwitch.form?.requestSubmit();
-                }
-                return;
-            }
-            @endif
-
-            @if(request()->routeIs('bags.index'))
-            if (event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && event.key.toLowerCase() === 'q') {
-                const bagsModeSwitch = document.getElementById('bags-mode-switch');
-                if (bagsModeSwitch instanceof HTMLSelectElement) {
-                    event.preventDefault();
-                    bagsModeSwitch.value = bagsModeSwitch.value === 'display' ? 'operator' : 'display';
-                    bagsModeSwitch.form?.requestSubmit();
-                }
-                return;
-            }
-            @endif
 
             const pressedSidebarShortcut = event.code.replace(/^(Digit|Numpad|Key)/, '').toLowerCase()
                 || (event.key === ')' ? '0' : event.key.toLowerCase());

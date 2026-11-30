@@ -3,18 +3,16 @@
 namespace Database\Seeders;
 
 use App\Models\FabricStock;
-use App\Models\User;
 use App\Services\FactoryStockService;
 use App\Services\LedgerPostingService;
 use App\Services\PartaService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 
 /**
- * Seed the fictional traditional-textile sample records and initial administrator.
+ * Seed the fictional traditional-textile sample records and initial accounts.
  */
 class DatabaseSeeder extends Seeder
 {
@@ -2274,16 +2272,6 @@ LOOMFLOW_TRADITIONAL_FIXTURE_JSON;
             throw new RuntimeException('Production seeding requires --force. Verify the target database and take a backup first.');
         }
 
-        $initialAdmin = [
-            'name' => trim((string) config('app.initial_admin.name')),
-            'email' => trim((string) config('app.initial_admin.email')),
-            'password' => (string) config('app.initial_admin.password'),
-        ];
-
-        if ($initialAdmin['name'] === '' || filter_var($initialAdmin['email'], FILTER_VALIDATE_EMAIL) === false || strlen($initialAdmin['password']) < 12) {
-            throw new RuntimeException('Set LOOMFLOW_INITIAL_ADMIN_NAME, LOOMFLOW_INITIAL_ADMIN_EMAIL, and a password of at least 12 characters in .env before seeding.');
-        }
-
         $fixture = json_decode(self::FIXTURE_JSON, true, 512, JSON_THROW_ON_ERROR);
         $tables = $fixture['tables'] ?? null;
 
@@ -2319,7 +2307,7 @@ LOOMFLOW_TRADITIONAL_FIXTURE_JSON;
         }
 
         $alreadySeeded = false;
-        DB::transaction(function () use ($tables, $fixture, $columnsByTable, $initialAdmin, &$alreadySeeded): void {
+        DB::transaction(function () use ($tables, $fixture, $columnsByTable, &$alreadySeeded): void {
             $baseTablesAreEmpty = true;
             foreach (array_keys($tables) as $table) {
                 if (DB::table($table)->exists()) {
@@ -2344,7 +2332,7 @@ LOOMFLOW_TRADITIONAL_FIXTURE_JSON;
                         throw new RuntimeException('Derived ledgers or fabric movements are partial or differ from this fixture; refusing to duplicate or overwrite them.');
                     }
 
-                    $this->ensureInitialAdmin($initialAdmin);
+                    $this->call(InitialAccountsSeeder::class);
                     $alreadySeeded = true;
 
                     return;
@@ -2354,7 +2342,7 @@ LOOMFLOW_TRADITIONAL_FIXTURE_JSON;
             $this->recalculatePartaAndSalesCosts($tables, $references);
             $this->rebuildFabricStockMovements($tables, $references);
             $this->postLedgerEntries($tables, $references);
-            $this->ensureInitialAdmin($initialAdmin);
+            $this->call(InitialAccountsSeeder::class);
 
             if (! $this->derivedRecordsAreComplete($tables, $references)) {
                 throw new RuntimeException('Application service reconciliation did not match the sample stock and ledger totals; all changes have been rolled back.');
@@ -2363,7 +2351,7 @@ LOOMFLOW_TRADITIONAL_FIXTURE_JSON;
 
         $this->command?->info($alreadySeeded
             ? 'Traditional sample data and application-derived records are already complete.'
-            : 'Traditional sample data, application-derived stock and ledgers, and initial administrator are ready.');
+            : 'Traditional sample data, application-derived stock and ledgers, and owner/operator accounts are ready.');
     }
 
     /**
@@ -3084,25 +3072,5 @@ LOOMFLOW_TRADITIONAL_FIXTURE_JSON;
         }
 
         return true;
-    }
-
-    /** @param array{name: string, email: string, password: string} $initialAdmin */
-    private function ensureInitialAdmin(array $initialAdmin): void
-    {
-        $user = User::firstOrCreate(
-            ['email' => $initialAdmin['email']],
-            [
-                'name' => $initialAdmin['name'],
-                'password' => Hash::make($initialAdmin['password']),
-            ]
-        );
-
-        if ($user->wasRecentlyCreated) {
-            $user->forceFill(['role' => 'admin'])->save();
-        }
-
-        if ($user->role !== 'admin') {
-            throw new RuntimeException("The email {$initialAdmin['email']} already belongs to a non-admin account.");
-        }
     }
 }

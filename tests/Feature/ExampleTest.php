@@ -27,7 +27,8 @@ class ExampleTest extends TestCase
         $response = $this->get('/login');
         $response->assertStatus(200);
         $response->assertSeeText('LoomFlow');
-        $response->assertSeeText('Instant 1-Click Demo Login');
+        $response->assertSee('name="email"', false);
+        $response->assertSee('name="password"', false);
     }
 
     /**
@@ -35,7 +36,7 @@ class ExampleTest extends TestCase
      */
     public function test_authenticated_user_can_access_dashboard_and_modules(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['role' => 'owner']);
 
         $this->actingAs($user);
 
@@ -48,10 +49,6 @@ class ExampleTest extends TestCase
         $response->assertSeeText('Fabric Stock');
         $response->assertSeeText('Sales');
         $response->assertSeeText('Production');
-        $response->assertSeeText('Loom & Contract Flow');
-        $response->assertSeeText('Running loom + quality');
-        $response->assertSeeText('Active contract quantities');
-        $response->assertSeeText('Unchecked / checked / accepted not recorded');
 
         // Bags Module
         $response = $this->get('/bags');
@@ -86,12 +83,12 @@ class ExampleTest extends TestCase
         // Ledgers Module
         $response = $this->get('/ledgers');
         $response->assertStatus(200);
-        $response->assertSeeText('Party Ledgers & Statements');
+        $response->assertSeeText('Party Ledgers');
     }
 
-    public function test_dashboard_switches_between_owner_display_and_operator_workspaces(): void
+    public function test_dashboard_mode_is_fixed_by_account_role_and_not_query_string(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(['role' => 'operator']));
 
         foreach (['/', '/dashboard?mode=operator'] as $url) {
             $operatorResponse = $this->get($url);
@@ -102,25 +99,25 @@ class ExampleTest extends TestCase
             $operatorResponse->assertSeeText('Recent Records · Quick Print');
             $operatorResponse->assertSeeText('More Tasks');
             $operatorResponse->assertSeeText('Common Lookups');
-            $operatorResponse->assertSee('id="dashboard-mode-switch"', false);
-            $operatorResponse->assertSee("const dashboardModeSwitch = document.getElementById('dashboard-mode-switch');", false);
-            $operatorResponse->assertSee("dashboardModeSwitch.value = dashboardModeSwitch.value === 'display' ? 'operator' : 'display';", false);
+            $operatorResponse->assertDontSee('operator-mode-switch', false);
+            $operatorResponse->assertDontSee('loomflow-module-mode', false);
             $operatorResponse->assertSee('Alt+7');
             $operatorResponse->assertDontSeeText('All Factory Modules');
         }
 
-        $displayResponse = $this->get('/dashboard?mode=display');
+        $this->actingAs(User::factory()->create(['role' => 'owner']));
+        $displayResponse = $this->get('/dashboard?mode=operator');
 
         $displayResponse->assertOk();
         $displayResponse->assertSeeText('LoomFlow Dashboard');
         $displayResponse->assertDontSeeText('All Factory Modules');
         $displayResponse->assertDontSeeText('Daily Transactions');
-        $displayResponse->assertSee('id="dashboard-mode-switch"', false);
+        $displayResponse->assertDontSee('operator-mode-switch', false);
     }
 
     public function test_module_display_hides_sidebars_and_supports_ctrl_number_navigation(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(['role' => 'owner']));
 
         $moduleRoutes = [
             'sizing.index',
@@ -153,7 +150,7 @@ class ExampleTest extends TestCase
 
     public function test_bags_display_subpages_do_not_render_yarn_quality_entry_form(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(['role' => 'owner']));
 
         foreach ([
             ['route' => 'bags.ledger', 'heading' => 'Daily Stock Issuance'],
@@ -168,7 +165,8 @@ class ExampleTest extends TestCase
             $response->assertDontSee('name="code"', false);
         }
 
-        $operatorResponse = $this->get(route('bags.sizing-usage', ['mode' => 'operator']));
+        $this->actingAs(User::factory()->create(['role' => 'operator']));
+        $operatorResponse = $this->get(route('bags.sizing-usage', ['mode' => 'display']));
 
         $operatorResponse->assertOk();
         $operatorResponse->assertSeeText('Yarn Quality List');

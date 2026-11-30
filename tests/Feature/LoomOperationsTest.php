@@ -31,7 +31,7 @@ class LoomOperationsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->user = User::factory()->create(['role' => 'admin']);
+        $this->user = User::factory()->create(['role' => 'operator']);
         YarnQuality::create(['name' => '30/1 PC Combed']);
         YarnQuality::create(['name' => '40/1 Cotton']);
     }

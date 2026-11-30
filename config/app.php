@@ -15,10 +15,16 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
-    'initial_admin' => [
-        'name' => env('LOOMFLOW_INITIAL_ADMIN_NAME'),
-        'email' => env('LOOMFLOW_INITIAL_ADMIN_EMAIL'),
-        'password' => env('LOOMFLOW_INITIAL_ADMIN_PASSWORD'),
+    'initial_owner' => [
+        'name' => env('LOOMFLOW_OWNER_NAME', env('LOOMFLOW_INITIAL_ADMIN_NAME')),
+        'email' => env('LOOMFLOW_OWNER_EMAIL', env('LOOMFLOW_INITIAL_ADMIN_EMAIL')),
+        'password' => env('LOOMFLOW_OWNER_PASSWORD', env('LOOMFLOW_INITIAL_ADMIN_PASSWORD')),
+    ],
+
+    'initial_operator' => [
+        'name' => env('LOOMFLOW_OPERATOR_NAME'),
+        'email' => env('LOOMFLOW_OPERATOR_EMAIL'),
+        'password' => env('LOOMFLOW_OPERATOR_PASSWORD'),
     ],
 
     /*

@@ -17,6 +17,11 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public function interfaceMode(): string
+    {
+        return in_array($this->role, ['owner', 'admin'], true) ? 'display' : 'operator';
+    }
+
     /**
      * Get the attributes that should be cast.
      *
