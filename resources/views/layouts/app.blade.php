@@ -929,6 +929,71 @@
             white-space: nowrap;
         }
 
+        .operator-task-search {
+            position: fixed;
+            top: 79px;
+            right: 12px;
+            z-index: 70;
+            width: min(390px, calc(100vw - 24px));
+            overflow: hidden;
+            border: 1px solid #9daaaf;
+            border-radius: 4px;
+            background: #fff;
+            box-shadow: 0 16px 40px rgb(21 44 48 / 20%);
+        }
+
+        .operator-task-search[hidden] { display: none; }
+
+        .operator-task-search-input {
+            width: 100%;
+            min-height: 44px;
+            border: 0;
+            border-bottom: 1px solid #d4dee1;
+            padding: 10px 13px;
+            color: #153e43;
+            font-size: 13px;
+            outline: 0;
+        }
+
+        .operator-task-search-input:focus { box-shadow: inset 0 0 0 2px #74a49f; }
+
+        .operator-task-search-results {
+            max-height: min(60vh, 420px);
+            overflow-y: auto;
+            padding: 5px;
+        }
+
+        .operator-task-search-results a {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-radius: 3px;
+            padding: 9px 10px;
+            color: #24333b;
+            font-size: 12px;
+            text-decoration: none;
+        }
+
+        .operator-task-search-results a:hover,
+        .operator-task-search-results a:focus-visible {
+            background: #edf4f2;
+            color: #153e43;
+            outline: 0;
+        }
+
+        .operator-task-search-group {
+            color: #718087;
+            font-size: 10px;
+            white-space: nowrap;
+        }
+
+        .operator-task-search-empty {
+            padding: 14px 10px;
+            color: #627079;
+            font-size: 12px;
+        }
+
         .operator-tool-link:hover {
             background: #fff;
             border-color: #71878d;
@@ -1314,12 +1379,20 @@
                 $pageTitle = '8. Expenses';
             }
             $pageHeading = preg_replace('/^\d+\.\s*/', '', $pageTitle);
+            $showOperatorTaskSearch = request()->query('mode', 'operator') !== 'display';
         @endphp
 
         <nav class="operator-menubar" aria-label="Primary navigation">
             <button class="operator-toolbar-menu" type="button" onclick="toggleSidebar()" aria-label="Open navigation menu">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
             </button>
+            @if($showOperatorTaskSearch)
+                <button id="operatorTaskSearchToggle" class="operator-tool-link" type="button" onclick="toggleOperatorTaskSearch()" aria-expanded="false" aria-controls="operatorTaskSearchPanel">
+                    <svg class="mr-1.5 h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke-width="2"/><path stroke-linecap="round" stroke-width="2" d="m20 20-4-4"/></svg>
+                    Task Search
+                    <span class="ml-2 operator-task-search-group">Ctrl+K</span>
+                </button>
+            @endif
             <a href="{{ route('dashboard') }}" @if(in_array($currentRoute, ['dashboard', 'home'])) aria-current="page" @endif>Home</a>
             <a href="{{ route('factory.orders') }}" @if(str_starts_with($currentRoute, 'factory.')) aria-current="page" @endif>Factory</a>
             <a href="{{ route('production.index') }}" @if(str_starts_with($currentRoute, 'production')) aria-current="page" @endif>Production</a>
@@ -1417,6 +1490,14 @@
                 </form>
             @endif
         </nav>
+
+        @if($showOperatorTaskSearch)
+            <section id="operatorTaskSearchPanel" class="operator-task-search" aria-label="Task Search" hidden>
+                <label class="sr-only" for="operatorTaskSearchInput">Search system features</label>
+                <input id="operatorTaskSearchInput" class="operator-task-search-input" type="search" autocomplete="off" placeholder="Search features by title, number, or synonym..." aria-controls="operatorTaskSearchResults">
+                <ul id="operatorTaskSearchResults" class="operator-task-search-results" role="list"></ul>
+            </section>
+        @endif
 
         <!-- BACKDROP FOR MOBILE SIDEBAR -->
         <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm hidden lg:hidden transition-opacity"></div>
@@ -2304,6 +2385,141 @@
                 document.body.classList.remove('overflow-hidden');
             }
         }
+
+        const operatorTaskSearchPanel = document.getElementById('operatorTaskSearchPanel');
+        const operatorTaskSearchInput = document.getElementById('operatorTaskSearchInput');
+        const operatorTaskSearchResults = document.getElementById('operatorTaskSearchResults');
+        const operatorTaskSearchToggle = document.getElementById('operatorTaskSearchToggle');
+        const operatorTaskSearchSynonyms = {
+            '/': 'dashboard home overview hub',
+            '/factory/orders': 'parta quality costing create job order own order beam loom assignment',
+            '/factory/checking': 'check checking quality thaan measured roll inspection stock receipt',
+            '/factory/parchis': 'kachi pakki parchi dispatch rejected returns weaving job work bill',
+            '/sales/contracts': 'contracts agreement customer order grey sale conversion',
+            '/production': 'loom shift daily meters gazana output efficiency',
+            '/factory/reports': 'wages stoppage downtime maintenance repair',
+            '/bags': 'bags yarn soot purchase stock issue sizing return',
+            '/sizing': 'beam sizing slip loom mounting bags yarn usage balance',
+            '/parts': 'parts spares inventory issue repair picker belt',
+            '/fabric-stock': 'fabric inventory stock ready open committed thaan roll quality',
+            '/sales': 'sales own sale fabric sale dispatch customer',
+            '/invoices': 'invoice bill customer receipt payment accounts money',
+            '/accounts': 'party khata customer supplier account balance',
+            '/expenses': 'expense bill utility wages repair transport',
+            '/ledgers': 'ledger khata party balance transaction debit credit',
+        };
+
+        function normalizeOperatorTaskSearchText(value) {
+            return value.toLocaleLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        }
+
+        function operatorTaskSearchItems() {
+            const links = document.querySelectorAll('#appSidebar .sidebar-nav a[href], .operator-bottom-actions a[href]');
+            const seen = new Set();
+
+            return Array.from(links).reduce((items, link) => {
+                const url = new URL(link.href, window.location.href);
+                const label = (link.dataset.sidebarLabel || link.textContent || '').replace(/\s+/g, ' ').trim();
+                if (url.origin !== window.location.origin || !label || seen.has(url.pathname)) {
+                    return items;
+                }
+
+                seen.add(url.pathname);
+                const path = url.pathname.replace(/\/+$/, '') || '/';
+                const group = path.startsWith('/factory') ? 'Factory'
+                    : path.startsWith('/production') ? 'Production'
+                        : ['/bags', '/sizing', '/parts', '/fabric-stock'].some((prefix) => path.startsWith(prefix)) ? 'Store & Stock'
+                            : path.startsWith('/sales') ? 'Sales'
+                                : 'Accounts';
+
+                items.push({
+                    label,
+                    href: url.href,
+                    group,
+                    searchText: normalizeOperatorTaskSearchText(`${label} ${path} ${operatorTaskSearchSynonyms[path] || ''}`),
+                });
+
+                return items;
+            }, []);
+        }
+
+        function renderOperatorTaskSearchResults(query = '') {
+            if (!operatorTaskSearchResults) {
+                return;
+            }
+
+            const normalizedQuery = normalizeOperatorTaskSearchText(query);
+            const queryWords = normalizedQuery.split(' ').filter(Boolean);
+            const matches = operatorTaskSearchItems()
+                .filter((item) => queryWords.every((word) => item.searchText.includes(word)))
+                .slice(0, 20);
+
+            operatorTaskSearchResults.replaceChildren();
+            if (matches.length === 0) {
+                const empty = document.createElement('li');
+                empty.className = 'operator-task-search-empty';
+                empty.textContent = 'No matching system features. Try a module name or synonym.';
+                operatorTaskSearchResults.appendChild(empty);
+                return;
+            }
+
+            matches.forEach((item) => {
+                const row = document.createElement('li');
+                const link = document.createElement('a');
+                const title = document.createElement('span');
+                const group = document.createElement('span');
+                link.href = item.href;
+                title.textContent = item.label;
+                group.className = 'operator-task-search-group';
+                group.textContent = item.group;
+                link.append(title, group);
+                row.appendChild(link);
+                operatorTaskSearchResults.appendChild(row);
+            });
+        }
+
+        function toggleOperatorTaskSearch(forceOpen = null) {
+            if (!operatorTaskSearchPanel || !operatorTaskSearchToggle || !operatorTaskSearchInput) {
+                return;
+            }
+
+            const shouldOpen = forceOpen ?? operatorTaskSearchPanel.hidden;
+            operatorTaskSearchPanel.hidden = !shouldOpen;
+            operatorTaskSearchToggle.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+            if (shouldOpen) {
+                renderOperatorTaskSearchResults(operatorTaskSearchInput.value);
+                operatorTaskSearchInput.focus();
+            } else {
+                operatorTaskSearchInput.value = '';
+                operatorTaskSearchToggle.focus();
+            }
+        }
+
+        operatorTaskSearchInput?.addEventListener('input', (event) => {
+            renderOperatorTaskSearchResults(event.currentTarget.value);
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && operatorTaskSearchToggle) {
+                event.preventDefault();
+                toggleOperatorTaskSearch(true);
+            } else if (event.key === 'Escape' && operatorTaskSearchPanel && !operatorTaskSearchPanel.hidden) {
+                toggleOperatorTaskSearch(false);
+            } else if (event.key === 'Enter' && document.activeElement === operatorTaskSearchInput) {
+                operatorTaskSearchResults?.querySelector('a')?.click();
+            }
+        });
+
+        document.addEventListener('click', (event) => {
+            if (
+                operatorTaskSearchPanel
+                && !operatorTaskSearchPanel.hidden
+                && !operatorTaskSearchPanel.contains(event.target)
+                && !operatorTaskSearchToggle?.contains(event.target)
+            ) {
+                toggleOperatorTaskSearch(false);
+            }
+        });
     </script>
     @stack('scripts')
     <script>
