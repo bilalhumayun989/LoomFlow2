@@ -2049,6 +2049,7 @@
             ? Array.from(moduleSectionNavigation.querySelectorAll('a[href]'))
             : [];
 
+        @if(!request()->routeIs('production.*'))
         if (document.body.classList.contains('module-display-mode') && moduleSectionLinks.length > 0) {
             const sectionToolbar = document.createElement('nav');
             sectionToolbar.setAttribute('aria-label', 'Module section navigation');
@@ -2079,6 +2080,7 @@
 
             document.querySelector('main')?.prepend(sectionToolbar);
         }
+        @endif
 
         document.addEventListener('keydown', (event) => {
             const guide = document.getElementById('operatorKeyboardGuide');
