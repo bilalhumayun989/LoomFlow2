@@ -536,7 +536,7 @@ class BagController extends Controller
             return $receipt;
         });
 
-        return redirect()->route('sales.contracts')
+        return redirect()->route('sales.contracts', ['mode' => 'operator', 'form' => 'customer-bags'])
             ->with('success', "Received {$receipt->quantity_bags} customer-owned bags ({$receipt->net_weight_kg} kg) for contract.");
     }
 }

@@ -68,6 +68,7 @@ class SalesController extends Controller
         $partas = collect();
         $contractOrderNumbers = collect();
         $contractBagReceipts = collect();
+        $customerBagReceiptContracts = collect();
         $yarnQualities = collect();
         $jobOrders = collect();
         $rolls = collect();
@@ -90,6 +91,23 @@ class SalesController extends Controller
                 ->groupBy('sales_contract_id')
                 ->get()
                 ->keyBy('sales_contract_id');
+
+            if ($includeOperatorInputs) {
+                $customerBagReceiptContracts = SalesContract::query()
+                    ->where('contract_type', 'Conversion')
+                    ->where('yarn_supply', 'customer')
+                    ->where('status', 'active')
+                    ->orderByDesc('start_date')
+                    ->orderBy('contract_no')
+                    ->get()
+                    ->filter(function (SalesContract $contract) use ($contractBagReceipts): bool {
+                        $requiredBags = round((float) $contract->warp_bags + (float) $contract->weft_bags, 2);
+                        $receivedBags = (float) ($contractBagReceipts->get($contract->id)?->bags_received ?? 0);
+
+                        return max(0, round($requiredBags - $receivedBags, 2)) > 0;
+                    })
+                    ->values();
+            }
         }
 
         if ($includeOperatorInputs || in_array($page, ['dashboard', 'slips'], true)) {
@@ -137,6 +155,7 @@ class SalesController extends Controller
             'partas',
             'contractOrderNumbers',
             'contractBagReceipts',
+            'customerBagReceiptContracts',
             'yarnQualities',
             'jobOrders',
             'rolls',
@@ -401,7 +420,7 @@ class SalesController extends Controller
             return $contract;
         });
 
-        return redirect()->route('sales.contracts')
+        return redirect()->route('sales.contracts', ['mode' => 'operator', 'form' => 'contract'])
             ->with('success', "Sales Contract {$contract->contract_no} for {$contract->buyer_name} ({$contract->total_meters}m) registered successfully!");
     }
 }

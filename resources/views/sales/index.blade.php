@@ -12,7 +12,12 @@
         'sales_own_sale' => 'own-sale',
         'sales_slip' => 'slip',
         'sales_contract' => 'contract',
-        default => 'kachi',
+        'customer_bag_receipt' => 'customer-bags',
+        default => match (request()->query('form')) {
+            'contract' => 'contract',
+            'customer-bags' => 'customer-bags',
+            default => 'kachi',
+        },
     };
 @endphp
 
@@ -149,14 +154,14 @@
                     @endif
                 </h1>
                 <p class="text-xs text-zinc-400 mt-0.5">
-                    @if($salesMode === 'operator') Choose one entry form. Use Ctrl+1 through Ctrl+7 to switch forms. @else
+                    @if($salesMode === 'operator') Choose one entry form. Use Ctrl+1 through Ctrl+8 to switch forms. @else
                     {{ ['dashboard' => 'Open market sales, contract deliveries, and full revenue overview.', 'slips' => 'All fabric dispatch invoices — open market and contract sales.', 'contracts' => 'Long-term buyer contracts with delivery tracking and remaining meters.'][$page] }}
                     @endif
                 </p>
             </div>
             <div class="flex flex-wrap gap-2 shrink-0">
                 @if($salesMode === 'operator')
-                <span class="rounded-xl bg-zinc-100 px-3 py-2 text-xs font-bold text-zinc-600">Operator entry · seven workflows</span>
+                <span class="rounded-xl bg-zinc-100 px-3 py-2 text-xs font-bold text-zinc-600">Operator entry · eight workflows</span>
                 @endif
             </div>
         </div>
@@ -167,6 +172,7 @@
             @foreach([['kachi', 'Kachi Parchi'], ['pakki', 'Pakki Parchi'], ['returns', 'Returns'], ['disposition', 'Disposition'], ['own-sale', 'Own Fabric Sale'], ['slip', 'Sales Slip'], ['contract', 'Buyer Contract']] as $index => [$form, $label])
             <button type="button" class="sales-form-tab rounded-xl px-3 py-2 text-xs font-bold {{ $activeSalesForm === $form ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200' }}" data-sales-form-tab="{{ $form }}" role="tab" aria-controls="{{ ['kachi' => 'kachi', 'pakki' => 'pakki', 'returns' => 'returns', 'disposition' => 'disposition', 'own-sale' => 'own-sale', 'slip' => 'sales-slip-entry', 'contract' => 'sales-contract-entry'][$form] }}" aria-selected="{{ $activeSalesForm === $form ? 'true' : 'false' }}">{{ $label }} <kbd class="ml-1 text-[10px]">Ctrl+{{ $index + 1 }}</kbd></button>
             @endforeach
+            <button type="button" class="sales-form-tab rounded-xl px-3 py-2 text-xs font-bold {{ $activeSalesForm === 'customer-bags' ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200' }}" data-sales-form-tab="customer-bags" role="tab" aria-controls="customer-bag-receipt-entry" aria-selected="{{ $activeSalesForm === 'customer-bags' ? 'true' : 'false' }}">Customer Bag Receipt <kbd class="ml-1 text-[10px]">Ctrl+8</kbd></button>
         </nav>
         <script>
             document.addEventListener('DOMContentLoaded', () => {
@@ -200,12 +206,12 @@
                 });
 
                 document.addEventListener('keydown', (event) => {
-                    if (!event.ctrlKey || event.shiftKey || event.altKey || event.metaKey || !['1', '2', '3', '4', '5', '6', '7'].includes(event.key)) {
+                    if (!event.ctrlKey || event.shiftKey || event.altKey || event.metaKey || !['1', '2', '3', '4', '5', '6', '7', '8'].includes(event.key)) {
                         return;
                     }
 
                     event.preventDefault();
-                    const formByShortcut = ['kachi', 'pakki', 'returns', 'disposition', 'own-sale', 'slip', 'contract'];
+                    const formByShortcut = ['kachi', 'pakki', 'returns', 'disposition', 'own-sale', 'slip', 'contract', 'customer-bags'];
                     showSalesForm(formByShortcut[Number(event.key) - 1], true);
                 });
 
@@ -219,6 +225,144 @@
             document.addEventListener('DOMContentLoaded', () => {
                 document.querySelector('[data-sales-form-panel="{{ $activeSalesForm }}"] input:not([type="hidden"]), [data-sales-form-panel="{{ $activeSalesForm }}"] select, [data-sales-form-panel="{{ $activeSalesForm }}"] textarea')?.focus();
             });
+        </script>
+        @endif
+
+        @if($salesMode === 'operator')
+        <section id="customer-bag-receipt-entry" data-sales-form-panel="customer-bags" @if($activeSalesForm !== 'customer-bags') hidden @endif class="scroll-mt-28 rounded-3xl border border-amber-200 bg-white p-5 shadow-sm">
+            <div class="mb-4">
+                <h2 class="text-base font-extrabold text-zinc-900">Receive customer-supplied yarn bags</h2>
+                <p class="mt-1 text-xs text-zinc-500">Choose an active customer-supplied conversion contract. Its customer and remaining bag requirement are shown automatically.</p>
+            </div>
+
+            @if($customerBagReceiptContracts->isNotEmpty())
+            <form method="POST" action="{{ route('bags.customer-receipts.store') }}" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" id="customer-bag-receipt-form">
+                @csrf
+                <input type="hidden" name="operation_form" value="customer_bag_receipt">
+                <label class="text-xs font-bold text-zinc-700 sm:col-span-2 xl:col-span-3">
+                    Contract
+                    <select name="sales_contract_id" id="customer-bag-contract" required class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2.5 text-xs text-zinc-900 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                        <option value="">Select a customer-supplied contract</option>
+                        @foreach($customerBagReceiptContracts as $receiptContract)
+                            @php
+                                $customerReceipt = $contractBagReceipts->get($receiptContract->id);
+                                $requiredCustomerBags = round((float) ($receiptContract->warp_bags ?? 0) + (float) ($receiptContract->weft_bags ?? 0), 2);
+                                $receivedCustomerBags = (float) ($customerReceipt?->bags_received ?? 0);
+                                $remainingCustomerBags = max(0, round($requiredCustomerBags - $receivedCustomerBags, 2));
+                                $receiptReference = ($receiptContract->party_contract_no ?: $receiptContract->contract_no).'-BAG-'.str_pad((string) ((int) ($customerReceipt?->receipt_count ?? 0) + 1), 2, '0', STR_PAD_LEFT);
+                            @endphp
+                            <option value="{{ $receiptContract->id }}" data-customer-name="{{ $receiptContract->buyer_name }}" data-required-bags="{{ number_format($requiredCustomerBags, 2, '.', '') }}" data-received-bags="{{ number_format($receivedCustomerBags, 2, '.', '') }}" data-remaining-bags="{{ number_format($remainingCustomerBags, 2, '.', '') }}" data-reference-no="{{ $receiptReference }}" @selected((string) old('sales_contract_id') === (string) $receiptContract->id)>
+                                {{ $receiptContract->contract_no }} · {{ $receiptContract->buyer_name }} · {{ number_format($remainingCustomerBags, 2) }} bags remaining
+                            </option>
+                        @endforeach
+                    </select>
+                </label>
+
+                <label class="text-xs font-bold text-zinc-700">
+                    Customer (from contract)
+                    <input type="text" id="customer-bag-customer" readonly placeholder="Select a contract first" class="mt-1 w-full rounded-xl border border-zinc-200 bg-zinc-50 p-2.5 text-xs text-zinc-700">
+                </label>
+                <label class="text-xs font-bold text-zinc-700">
+                    Challan reference
+                    <input type="text" name="reference_no" value="{{ old('reference_no') }}" required maxlength="100" placeholder="Suggested from contract" class="mt-1 w-full rounded-xl border border-zinc-300 p-2.5 text-xs text-zinc-900 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                </label>
+                <label class="text-xs font-bold text-zinc-700">
+                    Yarn quality
+                    <select name="quality" required class="mt-1 w-full rounded-xl border border-zinc-300 bg-white p-2.5 text-xs text-zinc-900 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                        <option value="">Select quality</option>
+                        @foreach($yarnQualities as $yarnQuality)
+                            <option value="{{ $yarnQuality->name }}" @selected(old('quality') === $yarnQuality->name)>{{ $yarnQuality->display_name }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <label class="text-xs font-bold text-zinc-700">
+                    Bags received
+                    <input type="number" name="quantity_bags" min="0.01" step="0.01" value="{{ old('quantity_bags') }}" required data-bag-quantity class="mt-1 w-full rounded-xl border border-zinc-300 p-2.5 font-mono text-xs text-zinc-900 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                </label>
+                <label class="text-xs font-bold text-zinc-700">
+                    Cones in each bag
+                    <input type="number" name="cones_per_bag" min="1" max="1000" step="1" value="{{ old('cones_per_bag') }}" required class="mt-1 w-full rounded-xl border border-zinc-300 p-2.5 font-mono text-xs text-zinc-900 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                </label>
+                <label class="text-xs font-bold text-zinc-700">
+                    Received date
+                    <input type="date" name="transaction_date" value="{{ old('transaction_date', date('Y-m-d')) }}" required class="mt-1 w-full rounded-xl border border-zinc-300 p-2.5 text-xs text-zinc-900 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                </label>
+                <label class="text-xs font-bold text-zinc-700 sm:col-span-2 xl:col-span-3">
+                    Notes <span class="font-normal text-zinc-400">(optional)</span>
+                    <input type="text" name="notes" value="{{ old('notes') }}" maxlength="2000" placeholder="Lot or delivery notes" class="mt-1 w-full rounded-xl border border-zinc-300 p-2.5 text-xs text-zinc-900 focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-200">
+                </label>
+
+                <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 sm:col-span-2 xl:col-span-3" aria-live="polite">
+                    <p id="customer-bag-contract-summary">Select a contract to see required, received, and remaining bags.</p>
+                    <p class="mt-1">Each bag is counted as 100 lb. Estimated weight: <strong data-weight-output>0.000 kg (0.00 lb)</strong>. Bags remain customer property and are recorded outside factory stock.</p>
+                </div>
+                <button type="submit" class="rounded-xl bg-zinc-900 px-4 py-3 text-xs font-extrabold text-white hover:bg-zinc-700 disabled:cursor-not-allowed disabled:bg-zinc-400 sm:col-span-2 xl:col-span-3">Save customer bag receipt</button>
+            </form>
+            @else
+            <p class="rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-sm text-zinc-600">There are no active customer-supplied conversion contracts with bags remaining.</p>
+            @endif
+
+            @if($errors->any() && old('operation_form') === 'customer_bag_receipt')
+                <div class="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+                    <p class="font-bold">Please review this customer bag receipt:</p>
+                    <ul class="mt-1 list-inside list-disc">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+                </div>
+            @endif
+        </section>
+        <script>
+            (() => {
+                const form = document.getElementById('customer-bag-receipt-form');
+                const contractSelect = document.getElementById('customer-bag-contract');
+
+                if (!form || !contractSelect) {
+                    return;
+                }
+
+                const customerInput = document.getElementById('customer-bag-customer');
+                const referenceInput = form.querySelector('[name="reference_no"]');
+                const quantityInput = form.querySelector('[data-bag-quantity]');
+                const summary = document.getElementById('customer-bag-contract-summary');
+                const submitButton = form.querySelector('button[type="submit"]');
+                const initialReference = referenceInput.value;
+
+                const updateWeight = () => {
+                    const quantity = Number(quantityInput.value) || 0;
+                    form.querySelector('[data-weight-output]').textContent = `${(quantity * 45.359237).toFixed(3)} kg (${(quantity * 100).toFixed(2)} lb)`;
+                };
+
+                const updateContract = () => {
+                    const option = contractSelect.selectedOptions[0];
+
+                    if (!option || !option.value) {
+                        customerInput.value = '';
+                        referenceInput.value = '';
+                        quantityInput.removeAttribute('max');
+                        quantityInput.disabled = true;
+                        submitButton.disabled = true;
+                        summary.textContent = 'Select a contract to see required, received, and remaining bags.';
+                        return;
+                    }
+
+                    const requiredBags = Number(option.dataset.requiredBags) || 0;
+                    const receivedBags = Number(option.dataset.receivedBags) || 0;
+                    const remainingBags = Number(option.dataset.remainingBags) || 0;
+
+                    customerInput.value = option.dataset.customerName || '';
+                    referenceInput.value = option.dataset.referenceNo || '';
+                    quantityInput.max = remainingBags.toFixed(2);
+                    quantityInput.disabled = false;
+                    submitButton.disabled = remainingBags <= 0;
+                    summary.textContent = `Required: ${requiredBags.toFixed(2)} bags · Received: ${receivedBags.toFixed(2)} bags · Remaining: ${remainingBags.toFixed(2)} bags`;
+                };
+
+                contractSelect.addEventListener('change', updateContract);
+                quantityInput.addEventListener('input', updateWeight);
+                updateContract();
+                if (initialReference) {
+                    referenceInput.value = initialReference;
+                }
+                updateWeight();
+            })();
         </script>
         @endif
 
